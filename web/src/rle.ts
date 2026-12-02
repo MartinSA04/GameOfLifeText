@@ -13,6 +13,7 @@ export interface RleOptions {
 
 const LINE_LIMIT = 70;
 const DEFAULT_RULE = "B3/S23";
+const LINE_BREAK = /\r\n|\r|\n/;
 
 const token = (count: number, tag: string) => (count === 1 ? tag : `${count}${tag}`);
 
@@ -48,9 +49,13 @@ function encodeRow(alive: ReadonlySet<number>, width: number): string[] {
 /** Encode points as an RLE pattern file, normalized to its own origin. */
 export function toRle(points: readonly Point[], options: RleOptions = {}): string {
   const { name = "", comment = "", rule = DEFAULT_RULE } = options;
+  // Parsers read the header line by line and reject any line that is neither a
+  // `#` line nor the size line, so text with line breaks must not spill over.
   const header: string[] = [];
-  if (name) header.push(`#N ${name}`);
-  if (comment) header.push(`#C ${comment}`);
+  if (name) header.push(`#N ${name.split(LINE_BREAK).join(" ")}`);
+  if (comment) {
+    for (const line of comment.split(LINE_BREAK)) header.push(line ? `#C ${line}` : "#C");
+  }
 
   if (points.length === 0) {
     header.push(`x = 0, y = 0, rule = ${rule}`, "!");

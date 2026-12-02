@@ -78,6 +78,24 @@ describe("toRle", () => {
     ]);
   });
 
+  it("starts every line of a multi-line comment with #C", () => {
+    const rle = toRle([[0, 0]], { comment: 'for " GAME OF LIFE\r\nWith Conway rules"\n\nend' });
+
+    expect(rle.split("\n").slice(0, 5)).toEqual([
+      '#C for " GAME OF LIFE',
+      '#C With Conway rules"',
+      "#C",
+      "#C end",
+      "x = 1, y = 1, rule = B3/S23"
+    ]);
+  });
+
+  it("keeps the name on a single line", () => {
+    const rle = toRle([[0, 0]], { name: "two\nlines" });
+
+    expect(rle.split("\n").slice(0, 2)).toEqual(["#N two lines", "x = 1, y = 1, rule = B3/S23"]);
+  });
+
   it("handles an empty pattern", () => {
     expect(toRle([])).toBe("x = 0, y = 0, rule = B3/S23\n!\n");
   });
